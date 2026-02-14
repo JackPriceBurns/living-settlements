@@ -1,0 +1,27 @@
+
+### IDE ###
+.idea/
+*.iml
+
+### Build ###
+out/
+*.class
+*.log
+*.jar
+*.zip
+hs_err_pid*
+!gradle/wrapper/gradle-wrapper.jar
+
+### Gradle ###
+.gradle/
+build/
+
+### Decompiled game sources (copyrighted, do not distribute) ###
+decompiled/
+necesse/
+Necesse-sources.jar
+
+### Specific ###
+steam_appid.txt
+latest-crash.log
+dump.json
