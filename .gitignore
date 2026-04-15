@@ -2,6 +2,7 @@
 ### IDE ###
 .idea/
 *.iml
+.claude/
 
 ### Build ###
 out/
