@@ -2,6 +2,11 @@
 
 All notable changes to Living Settlements are documented in this file.
 
+## [0.1.2] - 2026-04-18
+
+### Fixed
+- Partnerships were being silently deleted whenever a partner went to sleep (or was otherwise temporarily off the active list), which let other settlers start courting a "partnered" villager. Partnerships are now only removed when a partner truly leaves the settlement.
+
 ## [0.1.1] - 2026-04-15
 
 ### Changed

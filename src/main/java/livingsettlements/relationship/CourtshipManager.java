@@ -15,6 +15,7 @@ import necesse.entity.mobs.ai.behaviourTree.event.AIEvent;
 import necesse.entity.mobs.ai.behaviourTree.event.SettlerInteractReqestAIEvent;
 import necesse.entity.mobs.friendly.human.HumanMob;
 import necesse.gfx.forms.components.FormExpressionWheel;
+import necesse.level.maps.levelData.settlementData.LevelSettler;
 
 public class CourtshipManager {
 
@@ -222,16 +223,18 @@ public class CourtshipManager {
         }
     }
 
-    public void cleanupDeadPartners(List<RelationshipManager.ActiveSettler> active) {
+    public void cleanupDeadPartners(List<LevelSettler> roster) {
+        // Check against the full settlement roster, not the active list —
+        // active excludes sleeping/unloaded settlers, which would wrongly
+        // delete partnerships every time a partner goes to bed.
         Iterator<Partnership> it = partnerships.iterator();
         while (it.hasNext()) {
             Partnership p = it.next();
             boolean aFound = false;
             boolean bFound = false;
-            for (RelationshipManager.ActiveSettler s : active) {
-                int uid = s.mob.getUniqueID();
-                if (uid == p.getPartnerA()) aFound = true;
-                if (uid == p.getPartnerB()) bFound = true;
+            for (LevelSettler ls : roster) {
+                if (ls.mobUniqueID == p.getPartnerA()) aFound = true;
+                if (ls.mobUniqueID == p.getPartnerB()) bFound = true;
                 if (aFound && bFound) break;
             }
             if (!aFound || !bFound) {

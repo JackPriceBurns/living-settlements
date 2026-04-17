@@ -374,7 +374,7 @@ public class RelationshipManager {
         }
 
         // Courtship: cleanup dead partners, check breakups, check new proposals
-        courtshipManager.cleanupDeadPartners(active);
+        courtshipManager.cleanupDeadPartners(settlement.settlers);
         courtshipManager.tickBreakups(internalTick, active, relationships, timedMoodManager);
 
         // New proposal check on sub-interval
