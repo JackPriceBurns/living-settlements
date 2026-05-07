@@ -277,9 +277,9 @@ public class CourtshipManager {
                 // Ignore
             }
 
-            // Lock asker into interaction state (target already locked in startCourtship)
-            lockSettlerInteraction(askerMob, targetMob);
-            activeCourtship.askerLocked = true;
+            // Lock asker into interaction state (target already locked in startCourtship).
+            // Same caveat as startCourtship: only flag askerLocked if our request took.
+            activeCourtship.askerLocked = lockSettlerInteraction(askerMob, targetMob);
 
             // Sync positions and face each other
             try {
@@ -494,18 +494,25 @@ public class CourtshipManager {
      * Locks a settler into the vanilla interaction state by submitting a
      * SettlerInteractReqestAIEvent to their AI blackboard. This makes them
      * stop moving and refuse other interaction requests.
+     *
+     * Returns true if the lock was actually taken. Returns false if the
+     * settler was already locked (vanilla interaction in progress, or a
+     * stale lock from another courtship) — in that case we did not take
+     * ownership and must not later release someone else's lock.
      */
-    private void lockSettlerInteraction(Mob settler, Mob otherSettler) {
+    private boolean lockSettlerInteraction(Mob settler, Mob otherSettler) {
         try {
             if (settler instanceof HumanMob && otherSettler instanceof HumanMob) {
                 HumanMob humanSettler = (HumanMob) settler;
                 HumanMob humanOther = (HumanMob) otherSettler;
                 SettlerInteractReqestAIEvent event = new SettlerInteractReqestAIEvent(humanOther);
                 humanSettler.ai.blackboard.submitEvent("humanInteractRequest", event);
+                return event.accepted;
             }
         } catch (Exception e) {
             // Ignore — settler may not have the AI node registered
         }
+        return false;
     }
 
     /**
@@ -595,9 +602,11 @@ public class CourtshipManager {
         activeCourtship.askerMob = askerMob;
         activeCourtship.targetMob = targetMob;
 
-        // Lock target into interaction state immediately so they stop and wait
-        lockSettlerInteraction(targetMob, askerMob);
-        activeCourtship.targetLocked = true;
+        // Lock target into interaction state immediately so they stop and wait.
+        // Only flag targetLocked when the request was actually accepted —
+        // otherwise the target was already locked by something else and we
+        // must not release that foreign lock when this courtship cancels.
+        activeCourtship.targetLocked = lockSettlerInteraction(targetMob, askerMob);
 
         String askerName = (askerMob != null) ? askerMob.getDisplayName() : "Someone";
         String targetName = (targetMob != null) ? targetMob.getDisplayName() : "Someone";

@@ -2,6 +2,11 @@
 
 All notable changes to Living Settlements are documented in this file.
 
+## [0.1.4] - 2026-05-07
+
+### Fixed
+- The courtship lock previously assumed every `humanInteractRequest` we submitted was accepted, but vanilla rejects it whenever the target is already in another interaction (a player chatting with them, a vanilla settler-to-settler interaction in progress, or a stale lock from a prior session). When that rejection was silent, cancelling the courtship would later clobber whatever lock the target *did* hold — releasing someone else's interaction. `lockSettlerInteraction` now reports whether the request was actually accepted, and we only flag the courtship's locked-state when we genuinely took ownership.
+
 ## [0.1.3] - 2026-05-07
 
 ### Fixed
