@@ -2,6 +2,11 @@
 
 All notable changes to Living Settlements are documented in this file.
 
+## [0.1.3] - 2026-05-07
+
+### Fixed
+- Settler AI could become permanently stuck (frozen, unable to move or fight) after a courtship was cancelled because one of the participants went to sleep mid-courtship. The vanilla "being interacted with" lock was placed on the sleeping settler's AI blackboard but never released, so on waking up — typically when a raid alarm forced everyone awake at once — affected settlers stayed locked in `HumanInteractWithSettlerAINode` and could only be recovered by reloading the world. Larger settlements (more frequent courtships, more sleep cycles) made this much more likely to surface.
+
 ## [0.1.2] - 2026-04-18
 
 ### Fixed

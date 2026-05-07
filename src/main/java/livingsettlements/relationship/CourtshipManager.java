@@ -92,15 +92,21 @@ public class CourtshipManager {
             Mob askerMob = findMob(activeCourtship.askerID, active);
             Mob targetMob = findMob(activeCourtship.targetID, active);
 
+            // Keep the stored refs fresh while the mobs are active so cancelCourtship
+            // can release locks even if a settler later sleeps and disappears from
+            // the active list.
+            if (askerMob != null) activeCourtship.askerMob = askerMob;
+            if (targetMob != null) activeCourtship.targetMob = targetMob;
+
             // If either settler is gone, cancel and release locks
             if (askerMob == null || targetMob == null) {
-                cancelCourtship(askerMob, targetMob);
+                cancelCourtship();
                 return;
             }
 
             // If target got partnered by someone else during approach
             if (getPartnership(activeCourtship.targetID) != null) {
-                cancelCourtship(askerMob, targetMob);
+                cancelCourtship();
                 return;
             }
 
@@ -118,9 +124,7 @@ public class CourtshipManager {
         } catch (Exception e) {
             // Never break vanilla — cancel courtship on error, release locks
             try {
-                Mob askerMob = findMob(activeCourtship.askerID, active);
-                Mob targetMob = findMob(activeCourtship.targetID, active);
-                cancelCourtship(askerMob, targetMob);
+                cancelCourtship();
             } catch (Exception e2) {
                 activeCourtship = null;
             }
@@ -293,7 +297,7 @@ public class CourtshipManager {
         // Timeout check
         if (activeCourtship.getPhaseTick() >= PendingCourtship.APPROACH_TIMEOUT) {
             globalCourtshipCooldowns.put(activeCourtship.askerID, currentTick + GLOBAL_COURTSHIP_COOLDOWN);
-            cancelCourtship(askerMob, targetMob);
+            cancelCourtship();
         }
     }
 
@@ -588,6 +592,8 @@ public class CourtshipManager {
     private void startCourtship(int askerID, int targetID, long currentTick,
                                 Mob askerMob, Mob targetMob) {
         activeCourtship = new PendingCourtship(askerID, targetID, currentTick);
+        activeCourtship.askerMob = askerMob;
+        activeCourtship.targetMob = targetMob;
 
         // Lock target into interaction state immediately so they stop and wait
         lockSettlerInteraction(targetMob, askerMob);
@@ -598,8 +604,15 @@ public class CourtshipManager {
         pendingNotifications.add(askerName + " is approaching " + targetName + "...");
     }
 
-    private void cancelCourtship(Mob askerMob, Mob targetMob) {
+    private void cancelCourtship() {
         if (activeCourtship == null) return;
+
+        // Use stored refs so we can release locks even if a settler is sleeping
+        // and has fallen out of the active list. Without this the AI lock would
+        // persist on the blackboard and the settler would be stuck — frozen by
+        // HumanInteractWithSettlerAINode — until the world reloads.
+        Mob askerMob = activeCourtship.askerMob;
+        Mob targetMob = activeCourtship.targetMob;
 
         // Clear following on asker
         if (askerMob != null) {
@@ -610,11 +623,11 @@ public class CourtshipManager {
             }
         }
 
-        // Release AI interaction locks
-        if (activeCourtship.targetLocked && targetMob != null) {
+        // Release AI interaction locks. releaseSettlerInteraction is null-safe.
+        if (activeCourtship.targetLocked) {
             releaseSettlerInteraction(targetMob);
         }
-        if (activeCourtship.askerLocked && askerMob != null) {
+        if (activeCourtship.askerLocked) {
             releaseSettlerInteraction(askerMob);
         }
 
