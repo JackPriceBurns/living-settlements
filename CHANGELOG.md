@@ -2,6 +2,11 @@
 
 All notable changes to Living Settlements are documented in this file.
 
+## [0.1.5] - 2026-06-21
+
+### Added
+- Brazilian Portuguese (pt-BR) localization. Thanks to Lucas Pedro Bernardo Silva Palharini (@pipas2309) — the project's first contributor!
+
 ## [0.1.4] - 2026-05-07
 
 ### Fixed

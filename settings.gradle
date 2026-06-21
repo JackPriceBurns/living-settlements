@@ -9,7 +9,7 @@
 def modInfo = [
         modID          : "livingsettlements",
         modName        : "Living Settlements",
-        modVersion     : "0.1.4",
+        modVersion     : "0.1.5",
         gameVersion    : "auto",
         modDescription : "Rimworld-style NPC relationships, romance, children, and profession nurturing for Necesse settlements",
         author         : "JackPriceBurns",
